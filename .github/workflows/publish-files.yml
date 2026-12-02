@@ -23,17 +23,9 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
-          from zipfile import ZipFile
-          from pathlib import PurePosixPath
-          archive = "ods-defenders-servidor.zip"
-          with ZipFile(archive) as z:
-              for item in z.infolist():
-                  path = PurePosixPath(item.filename)
-                  if path.is_absolute() or ".." in path.parts:
-                      raise SystemExit(f"Unsafe archive path: {item.filename}")
-              z.extractall(".")
-          PY
+          unzip -o ods-defenders-servidor.zip -d .
+          test -f server.py
+          test -f index.html
           rm -f extract-project.trigger
 
       - name: Commit extracted files
