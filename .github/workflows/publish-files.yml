@@ -6,7 +6,6 @@ name: Publish project files
       - main
     paths:
       - extract-project.trigger
-      - .github/workflows/publish-files.yml
   workflow_dispatch:
 
 permissions:
@@ -23,9 +22,27 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          unzip -o ods-defenders-servidor.zip -d .
+          set +e
+          unzip -o ods-defenders-servidor.zip -d . > /tmp/ods-unzip.log 2>&1
+          unzip_status=$?
+          set -e
+          cat /tmp/ods-unzip.log
+          if [ "$unzip_status" -ne 0 ]; then
+            if ! grep -q 'mismatching "local" filename' /tmp/ods-unzip.log; then
+              echo "ZIP extraction failed for an unexpected reason"
+              exit "$unzip_status"
+            fi
+          fi
+          if [ -f Proffile ] && [ ! -f Procfile ]; then
+            mv Proffile Procfile
+          fi
           test -f server.py
           test -f index.html
+          test -f game.js
+          test -f data.js
+          test -f render.js
+          test -f style.css
+          test -f Procfile
           rm -f extract-project.trigger
 
       - name: Commit extracted files
