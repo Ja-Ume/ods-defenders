@@ -1,1 +1,1 @@
-Run the source extraction workflow again.
+Run the corrected extraction workflow.
