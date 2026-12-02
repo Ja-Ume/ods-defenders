@@ -1,0 +1,44 @@
+name: Expand uploaded ODS Defenders project
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "package-b64/**"
+      - "README.md"
+      - ".github/workflows/unpack-bundle.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  expand-project:
+    if: ${{ hashFiles('package-b64/part-*.txt') != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+
+      - name: Rebuild and validate project archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat package-b64/part-*.txt | tr -d '\r\n' | base64 --decode > /tmp/ods-defenders-servidor.zip
+          unzip -t /tmp/ods-defenders-servidor.zip
+          unzip -o /tmp/ods-defenders-servidor.zip -d .
+          rm -rf package-b64
+
+      - name: Commit the extracted project
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish ODS Defenders server source"
+            git push
+          fi
