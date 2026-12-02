@@ -2,6 +2,9 @@
 
 Esta versión ya no depende de Supabase ni de claves externas. Incluye un backend HTTP en Python y una base de datos SQLite persistente. El mismo servidor entrega la web y atiende las API de registro, inicio/cierre de sesión, partidas, medallas y clasificación. Al arrancarlo en tu ordenador, los datos quedan guardados en ese ordenador; para compartir las cuentas entre distintos dispositivos desde Internet, sigue la sección de publicación al final.
 
+**[Descargar el proyecto completo (ZIP)](https://github.com/Ja-Ume/ods-defenders/raw/refs/heads/main/ods-defenders-servidor.zip)**
+
+
 ## Inicio rápido (Windows)
 
 1. Descomprime toda la carpeta del juego.
